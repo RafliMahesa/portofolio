@@ -7,7 +7,7 @@ import CustomCursor from "../components/CustomCursor";
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Muhammad Rafli Mahesa | Portofolio",
+  title: "Rafli",
   description: "Web Developer Portofolio",
 };
 

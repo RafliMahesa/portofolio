@@ -13,7 +13,7 @@ const experiences = [
     period: "Jul 2025 - Nov 2025",
     desc: "Developing CSV importing system utilizing LLM models (Groq & Ollama) and designing Django web interface.",
     tag: "Industry",
-    stack: ["Python", "Django", "Groq", "Ollama", "SQL Server"],
+    stack: ["Python", "Django", "Ollama", "SQL Server"],
   },
   {
     id: 2,
@@ -22,7 +22,7 @@ const experiences = [
     period: "Jan 2025 - Jun 2025",
     desc: "Guiding 20+ students in Advanced Programming (TDD, CI/CD, SOLID, Design Patterns).",
     tag: "Academic",
-    stack: ["Java", "Spring Boot", "Docker", "SOLID", "Unit Testing", "GCP"],
+    stack: ["Java", "Spring Boot", "Docker", "GCP"],
   },
   {
     id: 3,
@@ -31,7 +31,7 @@ const experiences = [
     period: "Jul 2025 - Jan 2026",
     desc: "Teaching UML, Use Case Diagrams, and software engineering fundamentals to undergraduate students.",
     tag: "Academic",
-    stack: ["UML", "Use Case Diagrams", "Figma"],
+    stack: ["UML", "Use Case Diagrams"],
   },
   {
     id: 4,
@@ -49,7 +49,7 @@ const experiences = [
     period: "Jan 2026 - Jun 2026",
     desc: "Guiding students in Java fundamentals and Unit Testing principles.",
     tag: "Academic",
-    stack: ["Java", "Unit Testing"],
+    stack: ["Java"],
   },
   {
     id: 6,
@@ -58,7 +58,7 @@ const experiences = [
     period: "Jan 2026 - Jun 2026",
     desc: "Teaching Rust programming language and systems-level programming concepts.",
     tag: "Academic",
-    stack: ["Rust", "Systems Programming"],
+    stack: ["Rust"],
   },
 ];
 
@@ -162,16 +162,17 @@ export default function ExperienceCarousel() {
   return (
     <section
       id="experience"
-      className="py-24 relative overflow-hidden bg-gradient-to-b from-slate-950 to-slate-900 flex flex-col items-center min-h-[900px]"
+      className="relative overflow-hidden pt-14 pb-16 flex flex-col items-center"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      
       {/* Title */}
-      <div className="text-center z-10 mb-4">
-        <h2 className="text-4xl md:text-5xl font-bold">
+      <div className="relative z-30 mb-4 -translate-y-8 text-center">
+        <h2 className="text-4xl md:text-5xl font-bold leading-tight">
           My <span className="text-cyan-400">Journey</span>
         </h2>
-        <p className="text-slate-400 mt-2 text-sm tracking-widest uppercase">
+        <p className="mt-0 text-sm tracking-widest text-slate-400 uppercase">
           {activeIndex + 1} / {total}
         </p>
       </div>
