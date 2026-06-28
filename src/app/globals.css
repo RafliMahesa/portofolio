@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* --- 1. SETUP VARIABEL WARNA (Light/Dark Mode) --- */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -20,9 +19,8 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* --- 2. BASE STYLES --- */
 html {
-  scroll-behavior: smooth; /* Scroll otomatis halus saat klik navbar */
+  scroll-behavior: smooth; 
 }
 
 body {
@@ -30,17 +28,15 @@ body {
   color: var(--foreground);
 }
 
-/* --- 3. UTILITY: HIDE SCROLLBAR (Untuk Carousel Experience) --- */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;     /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* --- 4. ANIMATION: SHIMMER (EFEK CAHAYA NAMA) --- */
 @keyframes shimmer {
   0% {
     background-position: 200% center;
@@ -51,7 +47,6 @@ body {
 }
 
 .text-shimmer {
-  /* Gradasi: Cyan -> Biru -> PUTIH (Cahaya) -> Biru -> Cyan */
   background: linear-gradient(
     90deg,
     #06b6d4 0%,   

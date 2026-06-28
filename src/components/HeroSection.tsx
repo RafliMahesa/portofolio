@@ -8,7 +8,7 @@ import BackgroundStars from "./BackgroundStars";
 
 export default function HeroSection() {
   
-  const fullText = "Computer Science student eager to learn and explore Software Engineering and Cybersecurity.";
+  const fullText = "Computer Science student with interests in Software Engineering and Data Engineering.";
   const [displayedText, setDisplayedText] = useState("");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
