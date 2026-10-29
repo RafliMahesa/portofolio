@@ -1,99 +1,73 @@
-'use client'
-
-import { motion } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-
-import BackgroundStars from "./BackgroundStars";
+import { ArrowRightIcon, ArrowDownTrayIcon } from "@heroicons/react/20/solid";
+import { socials } from "./ContactSection";
 
 export default function HeroSection() {
-  
-  const fullText = "Computer Science student with interests in Software Engineering and Data Engineering.";
-  const [displayedText, setDisplayedText] = useState("");
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    setDisplayedText(""); 
-
-    timeoutRef.current = setTimeout(() => {
-      let index = 0;
-      intervalRef.current = setInterval(() => {
-        if (index <= fullText.length) {
-          setDisplayedText(fullText.slice(0, index));
-          index++;
-        } else {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-        }
-      }, 30);
-    }, 1000);
-
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, []);
-
   return (
-    <section id="home" className="flex min-h-screen flex-col md:flex-row items-center justify-between p-8 md:p-24 relative overflow-hidden">
-      
-      <BackgroundStars />
-      <div className="absolute top-0 right-0 w-125 h-125 bg-cyan-600/20 blur-[150px] rounded-full -z-10 animate-pulse"></div>
-      <div className="absolute bottom-0 left-0 w-125 h-125 bg-purple-600/10 blur-[150px] rounded-full -z-10"></div>
+    <section
+      id="home"
+      className="mx-auto flex max-w-6xl flex-col-reverse items-center gap-10 px-6 pt-12 pb-24 md:flex-row md:gap-16 md:pt-24 md:pb-32"
+    >
+      <div className="flex flex-1 flex-col items-center gap-7 text-center motion-safe:animate-fade-up md:items-start md:text-left">
+        <h1 className="text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
+          Muhammad Rafli Mahesa
+        </h1>
 
-      <div className="flex-1 flex justify-center mb-12 md:mb-0 relative order-1 md:order-1 z-10">
-        <motion.div 
-           initial={{ scale: 0.8, opacity: 0 }}
-           animate={{ scale: 1, opacity: 1 }}
-           transition={{ duration: 0.8 }}
-           className="relative w-56 h-56 md:w-80 md:h-80 shrink-0"
-        >
-            <div className="absolute inset-0 border-2 border-cyan-500 rounded-full animate-[spin_10s_linear_infinite] border-t-transparent border-l-transparent opacity-60"></div>
-            <div className="absolute inset-2 border-2 border-blue-500 rounded-full animate-[spin_15s_linear_infinite_reverse] border-b-transparent border-r-transparent opacity-60"></div>
-            
-            <div className="absolute inset-6 rounded-full overflow-hidden border-4 border-slate-800 shadow-[0_0_30px_rgba(6,182,212,0.4)]">
-                 <Image 
-                  src="/foto-rafli.png"  
-                  alt="Muhammad Rafli Mahesa"
-                  fill
-                  className="object-cover" 
-                  priority               
-                 />
-            </div>
-        </motion.div>
+        <p className="max-w-[36ch] text-lg leading-relaxed text-zinc-600 md:text-[19px]">
+          Computer Science student with interests in Data Engineering and Software Engineering.
+        </p>
+
+        <div className="flex flex-wrap justify-center gap-3 md:justify-start">
+          <a
+            href="#experience"
+            className="group inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-900 px-5 text-[15px] font-medium text-white transition hover:bg-zinc-700 active:scale-[0.98]"
+          >
+            View experience
+            <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+          <a
+            href="#contact"
+            className="inline-flex h-11 items-center rounded-lg border border-zinc-200 px-5 text-[15px] font-medium text-zinc-900 transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
+          >
+            Get in touch
+          </a>
+          <a
+            href="/cv-muhammad-rafli-mahesa.pdf"
+            download
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-zinc-200 px-5 text-[15px] font-medium text-zinc-900 transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
+          >
+            <ArrowDownTrayIcon className="size-4" aria-hidden="true" />
+            Download CV
+          </a>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-5 md:justify-start">
+          {socials.map(({ name, href, icon: Icon }) => (
+            <a
+              key={name}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-zinc-600 transition-colors hover:text-zinc-900"
+            >
+              <Icon className="text-base" aria-hidden="true" />
+              {name}
+            </a>
+          ))}
+        </div>
       </div>
 
-      <div className="flex-1 text-center md:text-left z-10 md:pl-12 order-2 md:order-2">
-        
-        <motion.div
-           initial={{ opacity: 0, x: 50 }}
-           animate={{ opacity: 1, x: 0 }}
-           transition={{ duration: 0.8 }}
-        >
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight font-sans tracking-tight">
-              Hi, I'm <br/>
-              <span className="text-shimmer inline-block font-extrabold pb-2">
-                Muhammad Rafli Mahesa
-              </span>
-            </h1>
-            
-            <div className="min-h-20 md:min-h-15 flex items-start justify-center md:justify-start"> 
-                <p className="text-lg text-slate-400 mb-8 max-w-md font-mono leading-relaxed">
-                    {displayedText}
-                    <span className="cursor-blink"></span>
-                </p>
-            </div>
-            
-            <div className="flex gap-4 justify-center md:justify-start mt-4">
-                <a href="#projects" className="px-6 py-3 bg-cyan-500 text-slate-900 rounded-full font-bold hover:bg-cyan-400 transition shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:shadow-[0_0_30px_rgba(6,182,212,0.8)] hover:scale-105 active:scale-95">
-                View Projects
-                </a>
-                <a href="#contact" className="px-6 py-3 border border-slate-700 rounded-full font-medium hover:bg-slate-800 transition text-slate-300 hover:text-white hover:border-white">
-                Contact Me
-                </a>
-            </div>
-        </motion.div>
-
+      <div className="w-40 shrink-0 motion-safe:animate-fade-up motion-safe:[animation-delay:100ms] sm:w-56 md:w-full md:max-w-sm md:flex-1">
+        <div className="relative aspect-square overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-100">
+          <Image
+            src="/foto-rafli.png"
+            alt="Portrait of Muhammad Rafli Mahesa"
+            fill
+            sizes="(min-width: 768px) 384px, 224px"
+            className="object-cover"
+            priority
+          />
+        </div>
       </div>
     </section>
   );

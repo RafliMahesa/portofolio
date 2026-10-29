@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
-import CustomCursor from "../components/CustomCursor";
 
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"] });
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Rafli",
-  description: "Web Developer Portofolio",
+  title: "Muhammad Rafli Mahesa",
+  description:
+    "Computer Science student with interests in Data Engineering and Software Engineering.",
 };
+
+// Runs before paint so a saved or system dark theme never flashes light first.
+const themeScript = `try{const t=localStorage.theme;if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch{}`;
 
 export default function RootLayout({
   children,
@@ -17,11 +21,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${spaceGrotesk.className} cursor-none`}>
-        
-        <CustomCursor />
-        
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="bg-white font-sans text-zinc-900 antialiased selection:bg-zinc-900 selection:text-white">
         <Navbar />
         <main>
           {children}
