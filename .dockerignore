@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.agents
+.claude
+*.tsbuildinfo
+.env*
+Dockerfile
+docker-compose.yml
