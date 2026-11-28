@@ -5,18 +5,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* CSS-only entrance so above-the-fold content never waits for hydration. */
-@theme {
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
-}
-
 /* Dark mode flips the zinc scale; every component only uses zinc and white, so no dark: variants needed. */
 .dark {
   color-scheme: dark;

@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Muhammad Rafli Mahesa",
   description:
-    "Computer Science student with interests in Data Engineering and Software Engineering.",
+    "Computer Science graduate from Universitas Indonesia, interested in data engineering and software engineering.",
 };
 
 // Runs before paint so a saved or system dark theme never flashes light first.
