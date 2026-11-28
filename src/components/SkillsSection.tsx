@@ -85,30 +85,21 @@ const categories: { label: string; skills: { name: string; icon: IconType }[] }[
 
 export default function SkillsSection() {
   return (
-    <section id="skills" className="bg-zinc-50">
+    <section id="skills" className="border-t border-zinc-200 bg-zinc-50">
       <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-          <SectionTitle>Technical toolkit</SectionTitle>
-          <p className="max-w-[42ch] leading-relaxed text-zinc-700">
-            Technologies and practices I have worked with through internships,
-            teaching, and projects.
-          </p>
+        <div className="mb-12">
+          <SectionTitle>Skills</SectionTitle>
         </div>
 
-        <div className="flex flex-col gap-10 md:gap-8">
+        <div className="border-b border-zinc-200">
           {categories.map((category) => (
-            <div key={category.label} className="grid gap-4 md:grid-cols-[11rem_1fr]">
-              <h3 className="font-semibold md:pt-4">{category.label}</h3>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+            <div key={category.label} className="flex flex-wrap gap-x-6 gap-y-4 border-t border-zinc-200 py-6">
+              <h3 className="flex-[0_0_240px] font-semibold leading-6">{category.label}</h3>
+              <ul className="flex min-w-0 flex-[999_1_480px] flex-wrap gap-x-8 gap-y-4">
                 {category.skills.map(({ name, icon: Icon }) => (
-                  <li
-                    key={name}
-                    className="group flex aspect-[6/5] flex-col justify-between rounded-lg bg-white p-3.5 transition-colors hover:bg-zinc-900"
-                  >
-                    <Icon className="text-[26px] text-zinc-700 transition-colors group-hover:text-white" aria-hidden="true" />
-                    <span className="text-[13px] leading-tight text-zinc-700 transition-colors group-hover:text-white">
-                      {name}
-                    </span>
+                  <li key={name} className="inline-flex items-center gap-2.5 text-[15px] leading-6 text-zinc-700">
+                    <Icon className="size-5 shrink-0 text-zinc-600" aria-hidden="true" />
+                    {name}
                   </li>
                 ))}
               </ul>

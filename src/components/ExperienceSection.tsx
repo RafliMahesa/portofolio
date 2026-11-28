@@ -93,7 +93,7 @@ const organizations: Organization[] = [
 
 export default function ExperienceSection() {
   return (
-    <section id="experience">
+    <section id="experience" className="border-t border-zinc-200">
       <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="mb-12">
           <SectionTitle>Experience</SectionTitle>

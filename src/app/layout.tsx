@@ -12,8 +12,8 @@ export const metadata: Metadata = {
     "Computer Science graduate from Universitas Indonesia, interested in data engineering and software engineering.",
 };
 
-// Runs before paint so a saved or system dark theme never flashes light first.
-const themeScript = `try{const t=localStorage.theme;if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch{}`;
+// Runs before paint. The site is dark unless the visitor switched to light with the toggle.
+const themeScript = `let t;try{t=localStorage.theme}catch{}if(t!=="light")document.documentElement.classList.add("dark")`;
 
 export default function RootLayout({
   children,

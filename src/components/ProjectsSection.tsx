@@ -10,7 +10,6 @@ type Project = {
   imageAlt: string;
   link: { href: string; label: string };
   outcome?: string;
-  services?: { name: string; mine?: boolean }[];
   points: string[];
   stack: string[];
 };
@@ -50,7 +49,6 @@ const projects: Project[] = [
     image: "/projects/pustakaone.png",
     imageAlt: "PustakaOne bookstore home page with recommended books",
     link: { href: "https://github.com/PustakaOne", label: "GitHub organization" },
-    services: [{ name: "Identity" }, { name: "Bookshop" }, { name: "Admin, my module", mine: true }],
     points: [
       "Library management application split into identity, bookshop, and admin services.",
       "Built the admin module with a dynamic dashboard and inventory management, then containerized the app with Docker and deployed it on Google Cloud Platform.",
@@ -59,80 +57,55 @@ const projects: Project[] = [
   },
 ];
 
-function ProjectHeading({ project }: { project: Project }) {
-  return (
-    <div>
-      <h3 className="text-2xl font-semibold tracking-tight">{project.name}</h3>
-      <p className="mt-1.5 text-sm text-zinc-500">
-        <span className="tabular-nums">{project.period}</span>, {project.role}
-      </p>
-      {project.outcome && <p className="mt-4 text-lg font-medium leading-snug tracking-tight">{project.outcome}</p>}
-    </div>
-  );
-}
-
-function ProjectDetails({ project }: { project: Project }) {
-  return (
-    <>
-      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-zinc-700 marker:text-zinc-400">
-        {project.points.map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
-      {project.services && (
-        <ul aria-label="Services" className="flex gap-1.5">
-          {project.services.map((service) => (
-            <li
-              key={service.name}
-              className={`flex-1 rounded-lg px-3 py-2.5 text-[13px] ${service.mine ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600"}`}
-            >
-              {service.name}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="text-sm text-zinc-500">{project.stack.join(", ")}</p>
-      <a
-        href={project.link.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group inline-flex w-fit items-center gap-1 text-[15px] font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900"
-      >
-        {project.link.label}
-        <ArrowUpRightIcon className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-      </a>
-    </>
-  );
-}
-
 export default function ProjectsSection() {
   return (
-    <section id="projects">
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="mb-12">
-          <SectionTitle>Things I&apos;ve built</SectionTitle>
-        </div>
+    <section id="projects" className="border-t border-zinc-200">
+      <div className="mx-auto flex max-w-6xl flex-col gap-20 px-6 py-20 md:gap-24 md:py-28">
+        <SectionTitle>Things I&apos;ve built</SectionTitle>
 
-        <div className="flex flex-col gap-20 md:gap-24">
-          {projects.map((project, i) => (
-            <article key={project.name} className="grid items-center gap-8 md:grid-cols-[1.15fr_1fr] md:gap-14">
-              {/* The wide crop keeps SiNgawas's unfinished footer out of frame. */}
-              <div className={`relative aspect-[11/6] overflow-hidden rounded-lg bg-zinc-100 ${i % 2 ? "md:order-2" : ""}`}>
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fill
-                  sizes="(min-width: 768px) 600px, 100vw"
-                  className="object-cover object-top"
-                />
+        {projects.map((project, i) => (
+          // Image and text swap sides every row; once they wrap on small screens the image always comes first.
+          <article
+            key={project.name}
+            className={`flex flex-wrap items-center gap-x-14 gap-y-8 ${i % 2 ? "flex-row-reverse" : ""}`}
+          >
+            {/* The wide crop keeps SiNgawas's unfinished footer out of frame. */}
+            <div className="relative aspect-[11/6] min-w-0 flex-[1_1_460px] overflow-hidden rounded border border-zinc-200 bg-zinc-100">
+              <Image
+                src={project.image}
+                alt={project.imageAlt}
+                fill
+                sizes="(min-width: 1024px) 560px, 100vw"
+                className="object-cover object-top"
+              />
+            </div>
+
+            <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-4">
+              <div>
+                <h3 className="text-2xl font-semibold tracking-tight">{project.name}</h3>
+                <p className="mt-1.5 text-[15px] text-zinc-500">
+                  <span className="tabular-nums">{project.period}</span>, {project.role}
+                </p>
               </div>
-              <div className="flex flex-col gap-4">
-                <ProjectHeading project={project} />
-                <ProjectDetails project={project} />
-              </div>
-            </article>
-          ))}
-        </div>
+              {project.outcome && <p className="text-[15px] leading-[1.6] text-zinc-900">{project.outcome}</p>}
+              <ul className="flex list-disc flex-col gap-2 pl-[18px] text-[15px] leading-[1.6] text-zinc-700 marker:text-zinc-400">
+                {project.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <p className="text-sm text-zinc-500">{project.stack.join(", ")}</p>
+              <a
+                href={project.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex w-fit items-center gap-1.5 text-[15px] text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-900"
+              >
+                {project.link.label}
+                <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
