@@ -18,7 +18,7 @@ const organizations: Organization[] = [
         title: "Data Engineer Intern",
         period: "Aug 2026 – Present",
         points: [
-          "Built reverse ETL pipelines with Airflow and Snowflake to move data from ClickHouse to PostgreSQL.",
+          "Built reverse ETL jobs with Airflow to move data from Snowflake to ClickHouse.",
           "Working on the harness of a multi-agent analytics platform: the policies, per-agent table guardrails, memory, retries, and usage tracking around agents that query ClickHouse through semantic models.",
           "Built the MCP server that lets Claude list and ask the platform's agents, with Microsoft sign-in in place of personal tokens.",
           "Added division-based access control and usage and cost reporting across the Python backend and Next.js app.",
