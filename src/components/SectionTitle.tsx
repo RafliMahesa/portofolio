@@ -1,5 +1,3 @@
 export default function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] md:text-[34px]">{children}</h2>
-  );
+  return <h2 className="reveal mb-16 text-5xl font-medium leading-[1.15] tracking-[-0.02em]">{children}</h2>;
 }
