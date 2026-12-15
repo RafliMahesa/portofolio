@@ -4,7 +4,7 @@ import SectionTitle from "./SectionTitle";
 
 export default function ProjectsSection() {
   return (
-    <section id="projects" className="border-t border-line px-6 py-24 min-[900px]:px-20">
+    <section id="projects" className="border-t border-line py-24 section-x">
       <SectionTitle>Things I&apos;ve built</SectionTitle>
 
       <div className="flex flex-col gap-14">

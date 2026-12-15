@@ -17,20 +17,20 @@ export default function ProjectCard({ project, flipped, separated }: ProjectCard
         flipped ? "flex-row-reverse" : ""
       }`}
     >
-      <div className="relative aspect-[11/6] min-w-0 flex-[1_1_400px] overflow-hidden rounded border border-line bg-[#f7f6f3]">
+      <div className="media relative aspect-[11/6] min-w-0 flex-[1_1_25rem] overflow-hidden rounded border border-line bg-media">
         <Image
           src={project.image}
           alt={project.imageAlt}
           fill
           sizes="(min-width: 900px) 480px, 100vw"
-          className="object-cover object-top"
+          className="object-cover object-top dark:brightness-90"
         />
       </div>
 
-      <div className="min-w-0 flex-[1_1_360px]">
-        <h3 className="text-[40px] font-semibold leading-[1.1] tracking-[-0.02em]">{project.name}</h3>
+      <div className="min-w-0 flex-[1_1_22.5rem]">
+        <h3 className="text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em]">{project.name}</h3>
         <p className="mt-3 text-xl leading-normal text-muted">{project.detail}</p>
-        <ul className="mt-6 flex list-disc flex-col gap-3.5 pl-6 text-[22px] leading-[1.45]">
+        <ul className="mt-6 flex list-disc flex-col gap-3.5 pl-6 text-[1.375rem] leading-[1.45]">
           {project.points.map(([lead, rest]) => (
             <li key={lead}>
               <strong className="font-semibold">{lead}</strong>
@@ -43,7 +43,7 @@ export default function ProjectCard({ project, flipped, separated }: ProjectCard
           href={project.link.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-7 inline-flex items-center gap-2 text-[22px] font-medium underline underline-offset-[6px] hover:text-accent"
+          className="group mt-7 inline-flex items-center gap-2 text-[1.375rem] font-medium underline underline-offset-[6px] transition-colors duration-300 hover:text-accent"
         >
           {project.link.label}
           <ArrowUpRight />

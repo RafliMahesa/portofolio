@@ -7,14 +7,14 @@ type StackProps = {
 };
 
 // Logos come from the sprite rendered once in TechSprite.
-export default function Stack({ items, className = "", iconSize = 22 }: StackProps) {
+export default function Stack({ items, className = "", iconSize = 1.375 }: StackProps) {
   return (
     <ul className={`flex flex-wrap gap-x-7 gap-y-3 ${className}`}>
       {items.map((key) => (
         <li key={key} className="inline-flex items-center gap-2.5 text-xl leading-[1.4]">
           <svg
-            width={iconSize}
-            height={iconSize}
+            width={`${iconSize}rem`}
+            height={`${iconSize}rem`}
             fill="currentColor"
             stroke="currentColor"
             strokeWidth={0}
