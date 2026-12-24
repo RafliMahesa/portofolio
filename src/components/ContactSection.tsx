@@ -3,10 +3,10 @@ import ContactRow from "./ContactRow";
 
 export default function ContactSection() {
   return (
-    <section id="contact" className="section-x border-t border-line pb-32 pt-24">
+    <section id="contact" className="section-x border-t border-line pb-16 pt-16 min-[900px]:pb-32 min-[900px]:pt-24">
       <div className="reveal flex flex-wrap items-start gap-x-12 gap-y-10">
-        <div className="min-w-0 flex-[0_0_16.25rem]">
-          <h2 className="text-5xl font-medium leading-[1.15] tracking-[-0.02em]">Get in touch</h2>
+        <div className="min-w-0 flex-[1_0_100%] min-[900px]:flex-[0_0_16.25rem]">
+          <h2 className="text-4xl min-[900px]:text-5xl font-medium !leading-[1.15] tracking-[-0.02em]">Get in touch</h2>
           <p className="mt-4 text-2xl leading-snug text-muted">Open to work and collaboration.</p>
         </div>
 

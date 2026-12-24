@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: "Muhammad Rafli Mahesa",
   description: "Data Engineer and Software Engineer. Portfolio of Muhammad Rafli Mahesa.",
 };
+
+// cover lets the bottom bar reach the screen edge and pad itself above the home indicator.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,

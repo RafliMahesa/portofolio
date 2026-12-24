@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Project } from "../data/projects";
 import ArrowUpRight from "./ArrowUpRight";
+import PointList from "./PointList";
 import Stack from "./Stack";
 
 type ProjectCardProps = {
@@ -13,7 +14,7 @@ type ProjectCardProps = {
 export default function ProjectCard({ project, flipped, separated }: ProjectCardProps) {
   return (
     <article
-      className={`reveal flex flex-wrap items-center gap-x-14 gap-y-8 ${separated ? "border-t border-line pt-14" : ""} ${
+      className={`reveal flex flex-wrap items-center gap-x-14 gap-y-6 ${separated ? "border-t border-line pt-14" : ""} ${
         flipped ? "flex-row-reverse" : ""
       }`}
     >
@@ -28,16 +29,9 @@ export default function ProjectCard({ project, flipped, separated }: ProjectCard
       </div>
 
       <div className="min-w-0 flex-[1_1_22.5rem]">
-        <h3 className="text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em]">{project.name}</h3>
+        <h3 className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] min-[900px]:text-[2.5rem]">{project.name}</h3>
         <p className="mt-3 text-xl leading-normal text-muted">{project.detail}</p>
-        <ul className="mt-6 flex list-disc flex-col gap-3.5 pl-6 text-[1.375rem] leading-[1.45]">
-          {project.points.map(([lead, rest]) => (
-            <li key={lead}>
-              <strong className="font-semibold">{lead}</strong>
-              {rest}
-            </li>
-          ))}
-        </ul>
+        <PointList points={project.points} className="mt-6 gap-3.5 text-xl leading-[1.5] min-[900px]:text-[1.375rem] min-[900px]:leading-[1.45]" />
         <Stack items={project.stack} className="mt-6" />
         <a
           href={project.link.href}

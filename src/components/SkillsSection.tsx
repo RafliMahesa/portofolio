@@ -4,7 +4,7 @@ import Stack from "./Stack";
 
 export default function SkillsSection() {
   return (
-    <section id="skills" className="border-t border-line py-24 section-x">
+    <section id="skills" className="border-t border-line py-16 section-x min-[900px]:py-24">
       <SectionTitle>Skills</SectionTitle>
 
       <div>

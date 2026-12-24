@@ -1,12 +1,12 @@
 import type { TechKey } from "../lib/tech";
+import type { Point } from "./point";
 
 export type Project = {
   name: string;
   detail: string;
   image: string;
   imageAlt: string;
-  // Each point is [bold lead, rest of the sentence].
-  points: [string, string][];
+  points: Point[];
   stack: TechKey[];
   link: { href: string; label: string };
 };

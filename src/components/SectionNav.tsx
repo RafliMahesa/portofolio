@@ -27,7 +27,10 @@ export default function SectionNav({ links }: { links: SectionLink[] }) {
   }, [links]);
 
   return (
-    <nav aria-label="Sections" className="flex flex-wrap gap-x-6 gap-y-3 text-xl min-[900px]:flex-col min-[900px]:gap-4 min-[900px]:text-2xl">
+    <nav
+      aria-label="Sections"
+      className="bottom-bar fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface text-[1.0625rem] min-[900px]:static min-[900px]:flex-col min-[900px]:gap-4 min-[900px]:border-0 min-[900px]:text-2xl"
+    >
       {links.map((link, i) => {
         const isActive = active === link.href.slice(1);
         return (
@@ -35,8 +38,8 @@ export default function SectionNav({ links }: { links: SectionLink[] }) {
             key={link.href}
             href={link.href}
             aria-current={isActive ? "location" : undefined}
-            className={`fade-in stagger-${i + 2} transition-[color,transform] duration-500 ease-out hover:text-accent motion-reduce:transition-none min-[900px]:self-start ${
-              isActive ? "text-ink min-[900px]:translate-x-3" : "text-muted"
+            className={`fade-in stagger-${i + 2} relative flex h-[52px] flex-auto items-center justify-center transition-[color,translate] duration-500 ease-out before:absolute before:inset-x-2 before:-top-px before:h-0.5 before:bg-ink before:transition-transform before:duration-500 hover:text-accent motion-reduce:transition-none min-[900px]:h-auto min-[900px]:self-start min-[900px]:before:hidden ${
+              isActive ? "text-ink min-[900px]:translate-x-3" : "text-muted before:scale-x-0"
             }`}
           >
             {link.label}
