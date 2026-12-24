@@ -31,7 +31,7 @@ export const projects: Project[] = [
     imageAlt: "MoviVerse home screen set in a starry cinema hall",
     points: [
       ["Search films", " and see how they connect, using graph data from Wikidata and Kaggle."],
-      ["Wrote the Django backend", " that queries the data with SPARQL."],
+      ["Built the movie detail page", " in Django, querying the data with SPARQL and linking cast to Wikidata."],
     ],
     stack: ["django", "python", "rdf", "sparql"],
     link: { href: "https://github.com/Nama-Kelompok/MoviVerse", label: "GitHub repository" },
@@ -42,7 +42,7 @@ export const projects: Project[] = [
     image: "/projects/pustakaone.png",
     imageAlt: "PustakaOne bookstore home page with recommended books",
     points: [
-      ["A library app", " split into identity, bookshop, and admin services."],
+      ["An online bookstore", " split into identity, bookshop, and admin services."],
       ["Led the admin module", " with a dashboard and inventory, and deployed it with Docker on Google Cloud."],
     ],
     stack: ["springboot", "nextjs", "postgresql", "supabase", "docker", "googlecloud"],

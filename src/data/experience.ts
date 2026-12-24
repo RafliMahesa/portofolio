@@ -23,7 +23,7 @@ export const organizations: Organization[] = [
         title: "Data Engineer",
         period: "Aug 2026 to now",
         points: [
-          "Built reverse ETL jobs that move data from Snowflake to ClickHouse with Airflow.",
+          "Built ETL pipelines that move data from Snowflake to ClickHouse with Airflow.",
           "Built features for the internal analytics assistant, including chat memory, access per division, and usage and cost tracking.",
           "Built the MCP server that lets Claude and other platforms list and ask the analytics agents, with Microsoft sign-in.",
           "Set table guardrails for each agent, so it only queries what it should.",
