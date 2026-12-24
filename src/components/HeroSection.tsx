@@ -7,10 +7,10 @@ export default function HeroSection() {
       className="section-x relative flex flex-col justify-center gap-6 pb-16 pt-2 min-[900px]:min-h-dvh min-[900px]:py-24"
     >
       <h1 className="relative text-[clamp(2.25rem,4vw,5rem)] font-medium leading-[1.12] tracking-[-0.03em]">
-        <span className="line">
+        <span className="line block">
           <span>Data Engineer</span>
         </span>{" "}
-        <span className="line text-muted">
+        <span className="line block text-muted">
           <span>and Software Engineer</span>
         </span>
       </h1>

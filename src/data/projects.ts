@@ -51,8 +51,8 @@ export const projects: Project[] = [
   {
     name: "This website",
     detail: "Personal project",
-    image: "/projects/portfolio.png",
-    imageAlt: "Home screen of this portfolio website with the headline Data Engineer and Software Engineer",
+    image: "/projects/portfolio-3d.png",
+    imageAlt: "Home screen of this portfolio website with the headline Data Engineer and Software Engineer next to a 3D letter R",
     points: [
       ["Personal portfolio", " built with Next.js and Tailwind CSS."],
       ["Deploys from GitHub", ", and also runs in Docker."],
