@@ -82,6 +82,124 @@ html {
   }
 }
 
+/* The planet stays behind the whole page. Text blocks let clicks through wherever they are empty. */
+.page {
+  isolation: isolate;
+}
+
+.page > section {
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.page > section > :not(.sky-gap) {
+  pointer-events: auto;
+}
+
+.world {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+}
+
+.world canvas {
+  touch-action: pan-y;
+}
+
+/* A veil between the planet and the text keeps the text readable. The script fades it in while text covers the planet. */
+.world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  opacity: var(--veil, 0);
+}
+
+
+/* Small screens: the planet sits in this gap at the top of each section and scrolls along with it. */
+.sky-gap {
+  height: 40svh;
+}
+
+#home .sky-gap {
+  height: min(26rem, 48svh);
+}
+
+/* On phones a zoomed planet covers the headline, so the headline makes way. */
+@media (max-width: 899.98px) {
+  #home h1 {
+    opacity: calc(1 - var(--zoomed, 0));
+  }
+}
+
+.walk-hud {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5.5rem 1.5rem calc(53px + 1.25rem + env(safe-area-inset-bottom));
+  outline: none;
+}
+
+.page > section > .walk-hud {
+  pointer-events: none;
+}
+
+.walk-hud > * {
+  pointer-events: auto;
+}
+
+/* Walking clears the page away and holds the scroll position. */
+.walking {
+  overflow: hidden;
+}
+
+.walking .page > section > :not(.world, .walk-hud) {
+  visibility: hidden;
+}
+
+.walking .world canvas {
+  touch-action: none;
+}
+
+@media (min-width: 900px) {
+  .page {
+    --text-end: 78vw;
+    max-width: calc(var(--text-end) - 16rem);
+  }
+
+  .page .section-x {
+    padding-inline: 4rem 1rem;
+  }
+
+  .sky-gap,
+  #home .sky-gap {
+    display: none;
+  }
+
+  .world::after {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--surface) 88%, transparent) calc(var(--veil-end, var(--text-end)) - 5vw),
+      transparent calc(var(--veil-end, var(--text-end)) + 5vw)
+    );
+  }
+
+  .walk-hud {
+    left: 16rem;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .page {
+    --text-end: 62vw;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

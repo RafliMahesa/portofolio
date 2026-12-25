@@ -16,7 +16,9 @@ export default function SectionNav({ links }: { links: SectionLink[] }) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          const { id } = entry.target;
+          // Leaving a section clears it. Without this, scrolling back up to the hero keeps Experience marked.
+          setActive((current) => (entry.isIntersecting ? id : current === id ? "" : current));
         }
       },
       { rootMargin: "-45% 0px -50% 0px" },

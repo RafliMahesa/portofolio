@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Project } from "../data/projects";
+import { toId } from "../lib/toId";
 import ArrowUpRight from "./ArrowUpRight";
 import PointList from "./PointList";
 import Stack from "./Stack";
@@ -14,7 +15,8 @@ type ProjectCardProps = {
 export default function ProjectCard({ project, flipped, separated }: ProjectCardProps) {
   return (
     <article
-      className={`reveal flex flex-wrap items-center gap-x-14 gap-y-6 ${separated ? "border-t border-line pt-14" : ""} ${
+      id={toId(project.name)}
+      className={`reveal flex scroll-mt-10 flex-wrap items-center gap-x-14 gap-y-6 ${separated ? "border-t border-line pt-14" : ""} ${
         flipped ? "flex-row-reverse" : ""
       }`}
     >

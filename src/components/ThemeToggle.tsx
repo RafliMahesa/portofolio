@@ -29,7 +29,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="fade-in stagger-5 -mr-2.5 inline-flex size-[44px] items-center justify-center min-[900px]:-ml-2.5 min-[900px]:mr-0 min-[900px]:self-start rounded-lg text-muted transition-colors duration-300 hover:text-accent"
+      className="fade-in stagger-2 -mr-2.5 inline-flex size-[44px] items-center justify-center rounded-lg min-[900px]:absolute min-[900px]:right-6 min-[900px]:top-8.5 min-[900px]:mr-0 text-muted transition-colors duration-300 hover:text-accent"
     >
       <span className="sr-only dark:hidden">Switch to dark mode</span>
       <span className="sr-only hidden dark:inline">Switch to light mode</span>

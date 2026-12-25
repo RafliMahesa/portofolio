@@ -12,7 +12,7 @@ const links = [
 // Wide screens: a column fixed to the left. Phones: name and theme toggle on top, section links in a bar at the bottom.
 export default function Sidebar() {
   return (
-    <aside className="flex items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] py-4 min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:flex-col min-[900px]:items-start min-[900px]:p-8">
+    <aside className="relative z-10 flex items-center justify-between gap-4 px-[max(1.5rem,env(safe-area-inset-left))] py-4 min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:flex-col min-[900px]:items-start min-[900px]:border-r min-[900px]:border-line min-[900px]:bg-surface min-[900px]:p-8">
       <a
         href="#home"
         aria-label="Muhammad Rafli Mahesa, back to top"
@@ -24,10 +24,8 @@ export default function Sidebar() {
           Rafli Mahesa
         </span>
       </a>
-      <div className="flex flex-col gap-8">
-        <SectionNav links={links} />
-        <ThemeToggle />
-      </div>
+      <ThemeToggle />
+      <SectionNav links={links} />
     </aside>
   );
 }

@@ -18,7 +18,7 @@ export default function Home() {
       <TechSprite />
       <div className="flex flex-col min-[900px]:flex-row">
         <Sidebar />
-        <main id="main" className="min-w-0 flex-1 border-line min-[900px]:border-l">
+        <main id="main" className="page min-w-0 flex-1">
           <HeroSection />
           <ExperienceSection />
           <ProjectsSection />
