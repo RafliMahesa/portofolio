@@ -1,21 +1,21 @@
 import Image from "next/image";
 import type { Project } from "../data/projects";
-import { toId } from "../lib/toId";
 import ArrowUpRight from "./ArrowUpRight";
 import PointList from "./PointList";
 import Stack from "./Stack";
 
 type ProjectCardProps = {
   project: Project;
+  id?: string;
   // Rows alternate: the image swaps sides, and always comes first once the row wraps on small screens.
   flipped: boolean;
   separated: boolean;
 };
 
-export default function ProjectCard({ project, flipped, separated }: ProjectCardProps) {
+export default function ProjectCard({ project, id, flipped, separated }: ProjectCardProps) {
   return (
     <article
-      id={toId(project.name)}
+      id={id}
       className={`reveal flex scroll-mt-10 flex-wrap items-center gap-x-14 gap-y-6 ${separated ? "border-t border-line pt-14" : ""} ${
         flipped ? "flex-row-reverse" : ""
       }`}

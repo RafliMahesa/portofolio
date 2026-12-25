@@ -1,4 +1,5 @@
 import World from "./world/World";
+import { placeDetails } from "./world/placeDetails";
 import { places } from "./world/places";
 
 export default function HeroSection() {
@@ -13,7 +14,7 @@ export default function HeroSection() {
           <span>and Software Engineer</span>
         </span>
       </h1>
-      <World places={places} />
+      <World places={places} details={placeDetails} />
     </section>
   );
 }

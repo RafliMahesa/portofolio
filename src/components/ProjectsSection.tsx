@@ -1,4 +1,5 @@
 import { projects } from "../data/projects";
+import { toId } from "../lib/toId";
 import ProjectCard from "./ProjectCard";
 import SectionTitle from "./SectionTitle";
 
@@ -10,7 +11,7 @@ export default function ProjectsSection() {
 
       <div className="flex flex-col gap-14">
         {projects.map((project, i) => (
-          <ProjectCard key={project.name} project={project} flipped={i % 2 === 1} separated={i > 0} />
+          <ProjectCard key={project.name} id={toId(project.name)} project={project} flipped={i % 2 === 1} separated={i > 0} />
         ))}
       </div>
     </section>

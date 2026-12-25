@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import DetailsDialog from "./DetailsDialog";
 import type { Place, Places } from "./landmarks";
 import type { WalkStatus, World as RunningWorld } from "./startWorld";
 
@@ -17,7 +18,7 @@ const buttonStyle = "min-h-[48px] cursor-pointer rounded px-6 text-xl font-mediu
  * The planet that doubles as navigation. It stays behind the page and turns to the section being read, and visitors can walk on it.
  * The section links lead to the same places, so the canvas itself is hidden from screen readers.
  */
-export default function World({ places }: { places: Places }) {
+export default function World({ places, details }: { places: Places; details: Record<string, ReactNode> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
@@ -26,6 +27,7 @@ export default function World({ places }: { places: Places }) {
   const [ready, setReady] = useState(false);
   const [walking, setWalking] = useState(false);
   const [{ place, train, nextStop }, setStatus] = useState(ALONE);
+  const [reading, setReading] = useState<Place | null>(null);
   const stopMusicRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -80,6 +82,7 @@ export default function World({ places }: { places: Places }) {
     worldRef.current?.setWalking(false);
     setWalking(false);
     setStatus(ALONE);
+    setReading(null);
     stopMusic();
   }, [stopMusic]);
 
@@ -90,9 +93,10 @@ export default function World({ places }: { places: Places }) {
     void playMusic();
   }
 
-  function visit({ id }: Place) {
-    leave();
-    goTo(id);
+  // The world holds still while someone reads, so the train does not leave with them on it.
+  function read(place: Place | null) {
+    worldRef.current?.setPaused(place !== null);
+    setReading(place);
   }
 
   useEffect(() => {
@@ -101,7 +105,8 @@ export default function World({ places }: { places: Places }) {
     hudRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.code === "KeyM") return stopMusicRef.current ? stopMusic() : void playMusic();
-      if (event.key !== "Escape") return;
+      // Escape closes the details first. The browser takes care of that.
+      if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
       leave();
       opener?.focus({ preventScroll: true });
     };
@@ -159,7 +164,7 @@ export default function World({ places }: { places: Places }) {
                     </button>
                   )}
                   {place && place.id !== "home" && (
-                    <button type="button" onClick={() => visit(place)} className={`${buttonStyle} bg-ink text-surface hover:bg-accent`}>
+                    <button type="button" onClick={() => read(place)} className={`${buttonStyle} bg-ink text-surface hover:bg-accent`}>
                       See details
                     </button>
                   )}
@@ -177,6 +182,12 @@ export default function World({ places }: { places: Places }) {
               </p>
             )}
           </div>
+
+          {reading && (
+            <DetailsDialog title={reading.label} onClose={() => read(null)}>
+              {details[reading.id]}
+            </DetailsDialog>
+          )}
         </div>
       )}
     </>

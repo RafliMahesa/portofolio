@@ -6,7 +6,7 @@ import { applyPalette, createMaterials } from "./materials";
 import { clamp, direction, easeOut, lerp, popOut, smooth } from "./math";
 import { createTrain } from "./train";
 import { createBirds, createBoats, createClouds, createMountains, createRailway, createTrees } from "./scenery";
-import { RADIUS, createGround, stations } from "./terrain";
+import { RADIUS, createGround, monument, stations } from "./terrain";
 
 export type View = {
   orientation: Quaternion;
@@ -29,10 +29,13 @@ export function turnTo(spot: Vector3, target: Vector3) {
   return new Quaternion().setFromRotationMatrix(to.multiply(from.transpose()));
 }
 
+const ON_TOP = new Vector3(0, 0.84, 0.54).normalize();
 const poses = [
   turnTo(direction(30, 14), new Vector3(-0.05, 0.42, 0.9).normalize()),
-  ...stations.map((station) => turnTo(station, new Vector3(0, 0.84, 0.54).normalize())),
+  ...stations.map((station) => turnTo(station, ON_TOP)),
 ];
+/** The R on top, facing the reader. */
+export const logoPose = turnTo(monument, ON_TOP);
 
 /** Orientation for a scroll position: 0 is the hero, then one step per station. */
 export function poseAt(section: number, out: Quaternion) {

@@ -4,8 +4,8 @@ import {
 import type { Place, Places } from "./landmarks";
 import { clamp, easeOut, lerp, smooth } from "./math";
 import { NO_TEXT, createPageReader, frameFor, isWide } from "./pageView";
-import { createPlanet, poseAt } from "./planet";
-import { RADIUS, stations } from "./terrain";
+import { createPlanet, logoPose, poseAt } from "./planet";
+import { RADIUS, monument, stations } from "./terrain";
 import { createWalker } from "./walker";
 
 const UP = new Vector3(0, 1, 0);
@@ -18,6 +18,8 @@ const DRAG_THRESHOLD = 6;
 const TRAIN_HEIGHT = 0.12;
 const SWIPE_REST_MS = 250;
 const TURN_PER_PIXEL = 0.006;
+/** Middle of the R, measured from the middle of the planet. */
+const LOGO_HEIGHT = RADIUS + 0.45;
 const WALK_TARGET = new Vector3(0, RADIUS + 0.38, -0.3);
 const WALK_DISTANCE = 4.45;
 const WALK_TILT = { low: 0.1, start: 0.34, high: 1.1 };
@@ -43,7 +45,7 @@ export type WorldOptions = {
   onStatus: (status: WalkStatus) => void;
 };
 
-export type World = { stop: () => void; setWalking: (walking: boolean) => void; toggleRide: () => void };
+export type World = { stop: () => void; setWalking: (walking: boolean) => void; toggleRide: () => void; setPaused: (paused: boolean) => void };
 
 /** Runs the planet on a canvas. Returns null without WebGL. */
 export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick, onStatus }: WorldOptions): World | null {
@@ -78,10 +80,12 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   const none = new Quaternion();
   const turn = new Quaternion();
   const pose = new Quaternion();
+  const logo = new Vector3();
   const fling = new Vector2();
   let returning = false;
   let lastSection = 0;
   let walking = false;
+  let paused = false;
   let walkTilt = WALK_TILT.start;
   const walkCamera = new Vector3();
   const walkTarget = new Vector3();
@@ -102,6 +106,11 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     const mode = walking ? "walk" : "page";
     const [least, most] = ZOOM[mode];
     zoom[mode] = clamp(zoom[mode] * factor, least, most);
+    // Whatever way the reader had turned the planet, zooming in on the hero ends at the R.
+    if (!walking && lastSection === 0 && factor > 1) {
+      returning = true;
+      fling.set(0, 0);
+    }
     wake();
   }
 
@@ -114,15 +123,23 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     if (returning) {
       free.slerp(none, ease);
       if (free.angleTo(none) < 0.01) returning = false;
-    } else if (!still && !isWide() && section < 0.02) spin(seconds * 0.12, 0);
+    } else if (!still && !isWide() && section < 0.02 && zoom.page === 1) spin(seconds * 0.12, 0);
   }
 
+  /** How far the hero has zoomed in on the R. */
+  const closeness = () => smooth(1, 1.7, shown.zoom) * (1 - smooth(0, 1, shown.section));
+
   function placeCamera(walk: number) {
-    const { radius, x, y, middle, tilt, textEdge } = frameFor(shown.section, width, height, shown.zoom);
+    const { radius, middle, tilt, textEdge, ...place } = frameFor(shown.section, width, height, shown.zoom);
     const distance = (RADIUS * height) / (2 * Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * radius);
     walkCamera.set(0, Math.sin(walkTilt), Math.cos(walkTilt)).multiplyScalar(WALK_DISTANCE / shown.walkZoom).add(walkTarget.copy(WALK_TARGET).setY(WALK_TARGET.y + rise));
     camera.position.set(0, Math.sin(tilt) * distance + shown.y * 0.15, Math.cos(tilt) * distance).lerp(walkCamera, walk);
     camera.lookAt(new Vector3().lerp(walkTarget, walk));
+    camera.updateMatrixWorld();
+    // Growing from its middle would push the R out of view, so the planet moves to keep it beside or above the headline.
+    const seen = logo.applyMatrix4(camera.matrixWorldInverse).multiplyScalar(height / (2 * Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * -logo.z));
+    const x = lerp(place.x, (isWide() ? width * 0.86 : middle) - seen.x, closeness());
+    const y = lerp(place.y, height * (isWide() ? 0.45 : 0.3) + seen.y, closeness());
     // On small screens the card is tall, so the figure stands higher up.
     camera.setViewOffset(width, height, lerp(width / 2 - x, width / 2 - middle, walk), lerp(height / 2 - y, isWide() ? 0 : height * 0.13, walk), width, height);
     return walk > 0.05 ? NO_TEXT : ((textEdge - x) * RADIUS) / radius;
@@ -175,7 +192,8 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     const walk = smooth(0, 1, shown.walk);
 
     updateFree(section, seconds, ease);
-    poseAt(shown.section, pose).premultiply(turn.setFromAxisAngle(UP, shown.lean + shown.x * 0.12 - (1 - easeOut(age / 2.6)) * 2.6));
+    poseAt(shown.section, pose).slerp(logoPose, closeness()).premultiply(turn.setFromAxisAngle(UP, shown.lean + shown.x * 0.12 - (1 - easeOut(age / 2.6)) * 2.6));
+    logo.copy(monument).multiplyScalar(LOGO_HEIGHT).applyQuaternion(pose);
     pose.premultiply(free);
     if (shown.walk > 0) {
       const direction = { x: 0, z: 0 };
@@ -210,12 +228,12 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     );
     // A planet zoomed in on the hero grows behind the headline.
     const covering = smooth(1.05, 1.6, shown.zoom) * (1 - smooth(0, 0.5, shown.section));
-    // The headline runs wider than the text further down, so the veil has to reach further too.
-    canvas.parentElement!.style.setProperty("--veil-end", covering > 0 ? "max(74vw, var(--text-end))" : "var(--text-end)");
+    // The headline runs wider than the text further down, so the veil has its own reach there.
+    canvas.parentElement!.style.setProperty("--veil-end", covering > 0 ? "74vw" : "var(--text-end)");
     canvas.parentElement!.style.setProperty("--veil", String(Math.max(veil, isWide() ? covering : 0) * (1 - walk)));
     renderer.render(planet.scene, camera);
     reportStatus();
-    if (!still || walking) wake();
+    if ((!still || walking) && !paused) wake();
   }
 
   function wake() {
@@ -298,7 +316,7 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   addEventListener(
     "keydown",
     (event) => {
-      if (!walking || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!walking || paused || event.ctrlKey || event.metaKey || event.altKey) return;
       if (hovered) onHover((hovered = null), 0, 0);
       if (event.code in KEYS) keys.add(event.code);
       else if (event.code === "KeyE") toggleRide();
@@ -336,7 +354,7 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
         const after = pinch();
         pressed.moved = true;
         if (before.spread > 0) zoomBy(after.spread / before.spread);
-        if (!walking) {
+        if (!walking && !(lastSection === 0 && zoom.page > 1)) {
           returning = false;
           spin((after.middle.x - before.middle.x) * TURN_PER_PIXEL, (after.middle.y - before.middle.y) * TURN_PER_PIXEL);
         }
@@ -388,6 +406,7 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   addEventListener(
     "wheel",
     (event) => {
+      if (paused) return;
       const pinch = event.ctrlKey && event.target === canvas;
       if (event.ctrlKey && !pinch) return;
       // At the top of the page there is nothing to scroll up to, so forward zooms in. Back zooms out first, then scrolls the page.
@@ -418,8 +437,14 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
 
   return {
     toggleRide,
+    setPaused(next) {
+      paused = next;
+      keys.clear();
+      wake();
+    },
     setWalking(next) {
       walking = next;
+      paused = false;
       keys.clear();
       walkTilt = WALK_TILT.start;
       zoom.walk = 1;

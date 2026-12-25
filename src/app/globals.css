@@ -127,8 +127,7 @@ html {
 
 @media (max-width: 899.98px) {
   .page > section {
-    /* Just tall enough for the buildings on top of the planet. lvh, because the planet is measured in it too. */
-    --gap: 9lvh;
+    --gap: 9svh;
     --sheet: color-mix(in srgb, var(--surface) 86%, transparent);
     background: linear-gradient(
       transparent calc(var(--gap) - 2rem),
@@ -164,6 +163,59 @@ html {
 
 .walk-hud > * {
   pointer-events: auto;
+}
+
+/* Details of a place while walking. A sheet from the bottom on phones, a panel in the middle on wide screens. */
+.details-dialog {
+  width: 100%;
+  max-width: 54rem;
+  height: fit-content;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.details-dialog > div {
+  max-height: 85dvh;
+}
+
+.details-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* The page's scroll animations would run against the wrong scroller in here. */
+.details-body :is(.reveal, .rule::before, .media, .media img) {
+  animation: none;
+}
+
+.details-body > article:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.details-body > :first-child::before {
+  content: none;
+}
+
+/* The page keeps the name in view while the roles scroll. In here that only pushes the logo down. */
+.details-body article > header {
+  position: static;
+}
+
+.details-body > article:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .details-dialog {
+    margin: auto;
+    border-radius: 0.75rem;
+  }
 }
 
 /* Walking clears the page away and holds the scroll position. */
@@ -334,6 +386,10 @@ html {
       animation-timeline: view();
       animation-range: entry 0% cover 40%;
     }
+  }
+
+  .details-dialog[open] {
+    animation: rise 0.45s var(--ease-out-expo);
   }
 
   /* Role details slide open where the browser can animate to an automatic height, and open at once elsewhere. */
