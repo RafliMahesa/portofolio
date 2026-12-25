@@ -33,7 +33,8 @@ export function plaqueTexture(aspect: number, text: string, logo?: Place["logo"]
       context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
     } else {
       const font = (size: number) => `500 ${size}px ${getComputedStyle(document.body).fontFamily}`;
-      await document.fonts.load(font(100));
+      // Not fonts.load(): it fails where the fallback font (Arial) is missing, as on Android, and the sign stays blank.
+      await document.fonts.ready;
       context.font = font(100);
       context.font = font(Math.min((room.width / context.measureText(text).width) * 100, room.height));
       context.fillStyle = logo && !logo.tile ? "#111111" : "#ffffff";
