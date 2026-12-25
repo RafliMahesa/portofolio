@@ -17,7 +17,7 @@ export function createPageReader(spots: string[]) {
     const view = innerHeight;
     const wide = isWide();
     // Small screens: the planet turns while the gap slides past it.
-    const [from, to] = wide ? [0.85, 0.4] : [0.8, 0.25];
+    const [from, to] = wide ? [0.85, 0.4] : [0.75, 0.3];
     const section = sections.reduce((sum, el) => sum + (el ? smooth(view * from, view * to, el.getBoundingClientRect().top) : 0), 0);
     const reading = entries.find(({ element }) => {
       const box = element?.getBoundingClientRect();
@@ -42,8 +42,8 @@ export function frameFor(section: number, width: number, height: number, zoom: n
 
   if (!isWide()) {
     // The place never depends on the scroll position, only on the section, so the planet cannot jump.
-    const radius = mix(Math.min(width * 0.36, height * 0.17), Math.min(width * 0.46, height * 0.22)) * grown;
-    return { radius, middle, x: middle, y: height * mix(0.4, 0.48), tilt, textEdge: NO_TEXT };
+    const radius = mix(Math.min(width * 0.36, height * 0.17), Math.min(width * 0.36, height * 0.16)) * grown;
+    return { radius, middle, x: middle, y: height * mix(0.4, 0.245), tilt, textEdge: NO_TEXT };
   }
   const textEnd = left + (page?.offsetWidth ?? 0);
   // Narrow windows give the text a larger share, so the planet moves over.

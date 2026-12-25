@@ -6,7 +6,7 @@ import SectionTitle from "./SectionTitle";
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="border-t border-line pb-16 section-x min-[900px]:py-24">
+    <section id="experience" className="border-t border-line pb-4 section-x min-[900px]:py-24">
       <div className="sky-gap" />
       <SectionTitle>Experience</SectionTitle>
 

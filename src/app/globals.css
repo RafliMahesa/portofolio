@@ -127,12 +127,13 @@ html {
 
 @media (max-width: 899.98px) {
   .page > section {
-    --gap: 46svh;
-    --sheet: color-mix(in srgb, var(--surface) 90%, transparent);
+    /* Just tall enough for the buildings on top of the planet. lvh, because the planet is measured in it too. */
+    --gap: 9lvh;
+    --sheet: color-mix(in srgb, var(--surface) 86%, transparent);
     background: linear-gradient(
-      transparent calc(var(--gap) - 2.5rem),
-      var(--sheet) calc(var(--gap) + 1rem),
-      var(--sheet) calc(100% - 3rem),
+      transparent calc(var(--gap) - 2rem),
+      var(--sheet) var(--gap),
+      var(--sheet) calc(100% - 1.5rem),
       transparent
     );
   }
