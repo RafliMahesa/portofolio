@@ -3,7 +3,8 @@ import {
 } from "three";
 import type { Place, Places } from "./landmarks";
 import { clamp, easeOut, lerp, smooth } from "./math";
-import { NO_TEXT, createPageReader, frameFor, isWide } from "./pageView";
+import { findGapViews, frameInGap, isOnScreen, shareOnScreen, type GapView } from "./gapViews";
+import { NO_TEXT, createPageReader, frameFor, isWide, middleOfPage } from "./pageView";
 import { createPlanet, poseAt } from "./planet";
 import { RADIUS, stations } from "./terrain";
 import { createWalker } from "./walker";
@@ -67,6 +68,7 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   const raycaster = new Raycaster();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
+  const gapViews = findGapViews();
   const readPage = createPageReader([...places.offices, ...places.screens].map(({ id }) => id));
 
   const mouse = { x: 0, y: 0 };
@@ -94,8 +96,8 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   let frame = 0;
   let visible = true;
 
-  const spin = (x: number, y: number) => {
-    free.premultiply(turn.setFromAxisAngle(UP, x)).premultiply(turn.setFromAxisAngle(RIGHT, y)).normalize();
+  const spin = (which: Quaternion, x: number, y: number) => {
+    which.premultiply(turn.setFromAxisAngle(UP, x)).premultiply(turn.setFromAxisAngle(RIGHT, y)).normalize();
   };
 
   function zoomBy(factor: number) {
@@ -105,27 +107,77 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     wake();
   }
 
-  function updateFree(section: number, seconds: number, ease: number) {
+  function updateFree(section: number, ease: number) {
     // A turn made in one section is undone on the way to the next, so every station still faces the reader.
     if (Math.round(section) !== lastSection) [returning, lastSection] = [true, Math.round(section)];
     if (canvas.matches(":active")) return;
-    spin(fling.x, fling.y);
+    spin(free, fling.x, fling.y);
     fling.multiplyScalar(0.94);
-    if (returning) {
-      free.slerp(none, ease);
-      if (free.angleTo(none) < 0.01) returning = false;
-    } else if (!still && !isWide() && section < 0.02) spin(seconds * 0.12, 0);
+    if (!returning) return;
+    free.slerp(none, ease);
+    if (free.angleTo(none) < 0.01) returning = false;
   }
 
-  function placeCamera(walk: number, gapY: number) {
-    const { radius, x, y, middle, tilt, textEdge } = frameFor(shown.section, width, height, gapY, shown.zoom);
+  /** Points the camera so that the planet gets the given size and place in a picture of width by height. */
+  function aim({ width, height, radius, x, y, tilt }: { width: number; height: number; radius: number; x: number; y: number; tilt: number }, walk: number) {
     const distance = (RADIUS * height) / (2 * Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2)) * radius);
-    walkCamera.set(0, Math.sin(walkTilt), Math.cos(walkTilt)).multiplyScalar(WALK_DISTANCE / shown.walkZoom).add(walkTarget.copy(WALK_TARGET).setY(WALK_TARGET.y + rise));
+    walkTarget.copy(WALK_TARGET).setY(WALK_TARGET.y + rise);
+    walkCamera.set(0, Math.sin(walkTilt), Math.cos(walkTilt)).multiplyScalar(WALK_DISTANCE / shown.walkZoom).add(walkTarget);
+    camera.aspect = width / height;
     camera.position.set(0, Math.sin(tilt) * distance + shown.y * 0.15, Math.cos(tilt) * distance).lerp(walkCamera, walk);
     camera.lookAt(new Vector3().lerp(walkTarget, walk));
     // On small screens the card is tall, so the figure stands higher up.
-    camera.setViewOffset(width, height, lerp(width / 2 - x, width / 2 - middle, walk), lerp(height / 2 - y, isWide() ? 0 : height * 0.13, walk), width, height);
-    return walk > 0.05 ? NO_TEXT : ((textEdge - x) * RADIUS) / radius;
+    const lift = isWide() ? 0 : height * 0.13;
+    camera.setViewOffset(width, height, lerp(width / 2 - x, width / 2 - middleOfPage(width), walk), lerp(height / 2 - y, lift, walk), width, height);
+  }
+
+  /** The turn that lets the planet spin into place when the page opens. */
+  const arrival = () => (1 - easeOut(age / 2.6)) * -2.6;
+
+  /** Sets up the planet and the camera for one of the views in the page. */
+  function stageGap(view: GapView, ease: number) {
+    const { section } = view;
+    poseAt(section, pose).premultiply(turn.setFromAxisAngle(UP, section === 0 ? arrival() : 0)).premultiply(view.free);
+    planet.update({ orientation: pose, focused: "", hovered: "", time, age, textEdge: NO_TEXT, topOnly: section === 0 ? 0 : 1 }, ease);
+    const frame = frameInGap(view, shown.zoom);
+    aim(frame, 0);
+    return frame;
+  }
+
+  /** Draws every view that is on screen. Returns false when there was nothing to draw. */
+  function drawGaps(ease: number) {
+    const views = gapViews.filter(isOnScreen);
+    const ratio = renderer.getPixelRatio();
+    renderer.setScissorTest(true);
+    for (const view of views) {
+      const { canvas: target, context } = view;
+      const frame = stageGap(view, ease);
+      renderer.setViewport(0, 0, frame.width, frame.height);
+      renderer.setScissor(0, 0, frame.width, frame.height);
+      renderer.render(planet.scene, camera);
+
+      const [w, h] = [Math.floor(frame.width * ratio), Math.floor(frame.height * ratio)];
+      if (target.width !== w || target.height !== h) [target.width, target.height] = [w, h];
+      else context.clearRect(0, 0, w, h);
+      context.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+    }
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, width, height);
+    return views.length > 0;
+  }
+
+  /** The view that shows most. Its section is where a walk starts. */
+  const mainGap = () => gapViews.reduce((best, view) => (shareOnScreen(view) > shareOnScreen(best) ? view : best), gapViews[0]);
+
+  let fullScreen = true;
+  /** Small screens: the big canvas is for walking only. The page has its own views. */
+  function showFullScreen(next: boolean) {
+    if (next === fullScreen) return;
+    fullScreen = next;
+    canvas.style.visibility = next ? "" : "hidden";
+    // The veil is for text beside the planet, which only wide screens have.
+    if (!next) canvas.parentElement!.style.setProperty("--veil", "0");
+    for (const view of gapViews) view.canvas.style.visibility = next ? "hidden" : "";
   }
 
   function reportStatus() {
@@ -164,8 +216,10 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     }
 
     const ease = still ? 1 : 1 - Math.exp(-EASE_RATE * seconds);
-    const { section, focused, veil, gapY } = readPage();
-    shown.section = lerp(shown.section, section, ease);
+    const wide = isWide();
+    const gap = wide ? null : mainGap();
+    const { section, focused, veil } = gap ? { section: gap.section, focused: "", veil: 0 } : readPage();
+    shown.section = gap ? section : lerp(shown.section, section, ease);
     shown.x = lerp(shown.x, mouse.x, ease);
     shown.y = lerp(shown.y, mouse.y, ease);
     shown.walk = clamp(shown.walk + (walking ? 1 : -1) * (still ? 1 : seconds / 1.3), 0, 1);
@@ -173,10 +227,23 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     shown.zoom = lerp(shown.zoom, zoom.page, ease);
     shown.walkZoom = lerp(shown.walkZoom, zoom.walk, ease);
     const walk = smooth(0, 1, shown.walk);
+    // A planet zoomed in on the hero grows behind the headline.
+    const covering = smooth(1.05, 1.6, shown.zoom) * (gap ? 1 : 1 - smooth(0, 0.5, shown.section));
+    root.style.setProperty("--zoomed", String(covering));
 
-    updateFree(section, seconds, ease);
-    poseAt(shown.section, pose).premultiply(turn.setFromAxisAngle(UP, shown.lean + shown.x * 0.12 - (1 - easeOut(age / 2.6)) * 2.6));
-    pose.premultiply(free);
+    showFullScreen(wide || shown.walk > 0);
+    if (!fullScreen) {
+      const [hero] = gapViews;
+      if (!still) spin(hero.free, seconds * 0.12, 0);
+      if (!isOnScreen(hero)) zoom.page = 1;
+      planet.train.drive(still ? 0 : seconds, age, null, false);
+      if (drawGaps(ease) && !still) wake();
+      return;
+    }
+
+    updateFree(section, ease);
+    poseAt(shown.section, pose).premultiply(turn.setFromAxisAngle(UP, shown.lean + shown.x * 0.12 + arrival()));
+    pose.premultiply(gap ? gap.free : free);
     if (shown.walk > 0) {
       const direction = { x: 0, z: 0 };
       if (shown.walk > 0.8) for (const key of keys) [direction.x, direction.z] = [direction.x + KEYS[key][0], direction.z + KEYS[key][1]];
@@ -194,7 +261,10 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     walker.figure.visible = shown.walk > 0;
     walker.figure.scale.setScalar(Math.max(smooth(0.35, 0.9, shown.walk), 0.001));
 
-    const textEdge = placeCamera(walk, gapY);
+    const shot = gap ? frameInGap(gap, shown.zoom) : frameFor(shown.section, width, height, shown.zoom);
+    const corner = gap?.canvas.getBoundingClientRect() ?? { left: 0, top: 0 };
+    aim({ ...shot, width, height, x: shot.x + corner.left, y: shot.y + corner.top }, walk);
+    const textEdge = "textEdge" in shot && walk < 0.05 ? ((shot.textEdge - shot.x) * RADIUS) / shot.radius : NO_TEXT;
     planet.update(
       {
         orientation: pose,
@@ -208,12 +278,9 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
       },
       ease,
     );
-    // A planet zoomed in on the hero grows behind the headline.
-    const covering = smooth(1.05, 1.6, shown.zoom) * (1 - smooth(0, 0.5, shown.section));
-    root.style.setProperty("--zoomed", String(covering));
     // The headline runs wider than the text further down, so the veil has to reach further too.
     canvas.parentElement!.style.setProperty("--veil-end", covering > 0 ? "max(74vw, var(--text-end))" : "var(--text-end)");
-    canvas.parentElement!.style.setProperty("--veil", String(Math.max(veil, isWide() ? covering : 0) * (1 - walk)));
+    canvas.parentElement!.style.setProperty("--veil", String(Math.max(veil, wide ? covering : 0) * (1 - walk)));
     renderer.render(planet.scene, camera);
     reportStatus();
     if (!still || walking) wake();
@@ -226,7 +293,6 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   function resize() {
     [width, height] = [canvas.clientWidth, canvas.clientHeight];
     if (!width || !height) return;
-    camera.aspect = width / height;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * quality);
     renderer.setSize(width, height, false);
     wake();
@@ -238,20 +304,23 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   }
 
   /** What the pointer is on: a landmark, or a bare spot on the ground given as a direction on the planet. */
-  function pick(event: PointerEvent) {
-    const box = canvas.getBoundingClientRect();
+  function pick(event: PointerEvent, surface: HTMLCanvasElement) {
+    const view = gapViews.find((view) => view.canvas === surface);
+    if (view) stageGap(view, 0);
+    camera.updateMatrixWorld();
+    const box = surface.getBoundingClientRect();
     raycaster.setFromCamera(new Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
     const { origin, direction } = raycaster.ray;
     const toCentre = -origin.dot(direction);
     const missSquared = origin.lengthSq() - toCentre ** 2;
-    const surface = missSquared < RADIUS ** 2 ? toCentre - Math.sqrt(RADIUS ** 2 - missSquared) : Infinity;
+    const crust = missSquared < RADIUS ** 2 ? toCentre - Math.sqrt(RADIUS ** 2 - missSquared) : Infinity;
 
     const [hit] = raycaster.intersectObjects(planet.landmarks.map(({ object }) => object));
     // The planet itself can be in the way.
-    const landmark = hit && hit.distance < surface + 0.15 ? planet.landmarks.find(({ object }) => object.getObjectById(hit.object.id)) : undefined;
+    const landmark = hit && hit.distance < crust + 0.15 ? planet.landmarks.find(({ object }) => object.getObjectById(hit.object.id)) : undefined;
     const ground =
-      surface < Infinity
-        ? raycaster.ray.at(surface, new Vector3()).applyQuaternion(planet.body.quaternion.clone().invert()).normalize()
+      crust < Infinity
+        ? raycaster.ray.at(crust, new Vector3()).applyQuaternion(planet.body.quaternion.clone().invert()).normalize()
         : null;
     return { landmark, ground };
   }
@@ -264,7 +333,7 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   }
 
   function steer(event: PointerEvent) {
-    const { landmark, ground } = pick(event);
+    const { landmark, ground } = pick(event, canvas);
     const spot = landmark?.spot ?? ground;
     if (spot && !walker.isSeated()) walker.walkTo(spot, landmark);
   }
@@ -314,82 +383,86 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   );
   addEventListener("keyup", (event) => keys.delete(event.code), { signal });
   addEventListener("blur", () => keys.clear(), { signal });
-  canvas.addEventListener(
-    "pointerdown",
-    (event) => {
-      canvas.setPointerCapture(event.pointerId);
-      fingers.set(event.pointerId, new Vector2(event.clientX, event.clientY));
-      pressed = { x: event.clientX, y: event.clientY, moved: false };
-      fling.set(0, 0);
-    },
-    { signal },
-  );
-  canvas.addEventListener(
-    "pointermove",
-    (event) => {
-      if (!canvas.hasPointerCapture(event.pointerId)) {
-        if (event.pointerType === "mouse") hover(pick(event).landmark?.place ?? null, event);
-        return;
-      }
-      if (fingers.size === 2) {
-        const before = pinch();
-        fingers.get(event.pointerId)?.set(event.clientX, event.clientY);
-        const after = pinch();
-        pressed.moved = true;
-        if (before.spread > 0) zoomBy(after.spread / before.spread);
-        if (!walking) {
-          returning = false;
-          spin((after.middle.x - before.middle.x) * TURN_PER_PIXEL, (after.middle.y - before.middle.y) * TURN_PER_PIXEL);
+  for (const surface of [canvas, ...gapViews.map((view) => view.canvas)]) {
+    const own = gapViews.find((view) => view.canvas === surface)?.free ?? free;
+    surface.addEventListener(
+      "pointerdown",
+      (event) => {
+        surface.setPointerCapture(event.pointerId);
+        fingers.set(event.pointerId, new Vector2(event.clientX, event.clientY));
+        pressed = { x: event.clientX, y: event.clientY, moved: false };
+        fling.set(0, 0);
+      },
+      { signal },
+    );
+    surface.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!surface.hasPointerCapture(event.pointerId)) {
+          if (event.pointerType === "mouse") hover(pick(event, surface).landmark?.place ?? null, event);
+          return;
         }
-        return;
-      }
-      // Measured here, because not every phone browser reports movementX for touch.
-      const last = fingers.get(event.pointerId);
-      const [dx, dy] = last ? [event.clientX - last.x, event.clientY - last.y] : [0, 0];
-      last?.set(event.clientX, event.clientY);
-      pressed.moved ||= Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > DRAG_THRESHOLD;
-      // On the page one finger always scrolls. Turning the planet with it would trap every swipe that is not quite straight.
-      if (!pressed.moved || (event.pointerType !== "mouse" && !walking)) return;
-      hover(null, event);
-      if (walking) {
-        // The view is grabbed and pulled, like a street map.
-        walker.look(dx * -0.005);
-        walkTilt = clamp(walkTilt + dy * 0.004, WALK_TILT.low, WALK_TILT.high);
-        return;
-      }
-      returning = false;
-      const limit = (pixels: number) => clamp(pixels * TURN_PER_PIXEL, -0.12, 0.12);
-      fling.set(limit(dx), limit(dy));
-      spin(fling.x, fling.y);
-      wake();
-    },
-    { signal },
-  );
-  canvas.addEventListener(
-    "pointerup",
-    (event) => {
-      if (pressed.moved) return;
-      if (walking) {
+        if (fingers.size === 2) {
+          const before = pinch();
+          fingers.get(event.pointerId)?.set(event.clientX, event.clientY);
+          const after = pinch();
+          pressed.moved = true;
+          if (before.spread > 0) zoomBy(after.spread / before.spread);
+          if (!walking) {
+            returning = false;
+            spin(own, (after.middle.x - before.middle.x) * TURN_PER_PIXEL, (after.middle.y - before.middle.y) * TURN_PER_PIXEL);
+          }
+          return;
+        }
+        // Measured here, because not every phone browser reports movementX for touch.
+        const last = fingers.get(event.pointerId);
+        const [dx, dy] = last ? [event.clientX - last.x, event.clientY - last.y] : [0, 0];
+        last?.set(event.clientX, event.clientY);
+        pressed.moved ||= Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > DRAG_THRESHOLD;
+        // On the page one finger always scrolls. Turning the planet with it would trap every swipe that is not quite straight.
+        if (!pressed.moved || (event.pointerType !== "mouse" && !walking)) return;
         hover(null, event);
-        return steer(event);
-      }
-      const place = pick(event).landmark?.place;
-      if (!place) return;
-      hover(null, event);
-      onPick(place);
-    },
-    { signal },
-  );
-  // Two fingers belong to the planet, so the browser must not scroll or zoom the page with them.
-  for (const type of ["touchstart", "touchmove"] as const) {
-    canvas.addEventListener(type, (event) => event.touches.length > 1 && event.cancelable && event.preventDefault(), { signal, passive: false });
+        if (walking) {
+          // The view is grabbed and pulled, like a street map.
+          walker.look(dx * -0.005);
+          walkTilt = clamp(walkTilt + dy * 0.004, WALK_TILT.low, WALK_TILT.high);
+          return;
+        }
+        returning = false;
+        const limit = (pixels: number) => clamp(pixels * TURN_PER_PIXEL, -0.12, 0.12);
+        fling.set(limit(dx), limit(dy));
+        spin(own, fling.x, fling.y);
+        wake();
+      },
+      { signal },
+    );
+    surface.addEventListener(
+      "pointerup",
+      (event) => {
+        if (pressed.moved) return;
+        if (walking) {
+          hover(null, event);
+          return steer(event);
+        }
+        const place = pick(event, surface).landmark?.place;
+        if (!place) return;
+        hover(null, event);
+        onPick(place);
+      },
+      { signal },
+    );
+    // Two fingers belong to the planet, so the browser must not scroll or zoom the page with them.
+    for (const type of ["touchstart", "touchmove"] as const) {
+      surface.addEventListener(type, (event) => event.touches.length > 1 && event.cancelable && event.preventDefault(), { signal, passive: false });
+    }
+    for (const type of ["pointerup", "pointercancel"] as const) surface.addEventListener(type, (event) => fingers.delete(event.pointerId), { signal });
+    surface.addEventListener("pointerleave", (event) => hover(null, event), { signal });
   }
-  for (const type of ["pointerup", "pointercancel"] as const) canvas.addEventListener(type, (event) => fingers.delete(event.pointerId), { signal });
   let zoomedAt = 0;
   addEventListener(
     "wheel",
     (event) => {
-      const pinch = event.ctrlKey && event.target === canvas;
+      const pinch = event.ctrlKey && event.target instanceof HTMLCanvasElement;
       if (event.ctrlKey && !pinch) return;
       // At the top of the page there is nothing to scroll up to, so forward zooms in. Back zooms out first, then scrolls the page.
       const onHero = scrollY < 2 && (event.deltaY < 0 || zoom.page > 1);
@@ -402,7 +475,6 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     },
     { signal, passive: false },
   );
-  canvas.addEventListener("pointerleave", (event) => hover(null, event), { signal });
 
   const themeObserver = new MutationObserver(applyTheme);
   themeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });

@@ -1,11 +1,12 @@
 import { projects } from "../data/projects";
 import ProjectCard from "./ProjectCard";
 import SectionTitle from "./SectionTitle";
+import SkyGap from "./world/SkyGap";
 
 export default function ProjectsSection() {
   return (
     <section id="projects" className="border-t border-line pb-16 section-x min-[900px]:py-24">
-      <div className="sky-gap" />
+      <SkyGap />
       <SectionTitle>Things I&apos;ve built</SectionTitle>
 
       <div className="flex flex-col gap-14">

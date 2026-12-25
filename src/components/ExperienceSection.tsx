@@ -3,11 +3,12 @@ import { toId } from "../lib/toId";
 import OrgLogo from "./OrgLogo";
 import { CollapsedRole, OpenRole } from "./RoleDetails";
 import SectionTitle from "./SectionTitle";
+import SkyGap from "./world/SkyGap";
 
 export default function ExperienceSection() {
   return (
     <section id="experience" className="border-t border-line pb-16 section-x min-[900px]:py-24">
-      <div className="sky-gap" />
+      <SkyGap />
       <SectionTitle>Experience</SectionTitle>
 
       <div className="@container">
