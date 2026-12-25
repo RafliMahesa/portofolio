@@ -104,7 +104,7 @@ html {
 }
 
 .world canvas {
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 /* A veil between the planet and the text keeps the text readable. The script fades it in while text covers the planet. */

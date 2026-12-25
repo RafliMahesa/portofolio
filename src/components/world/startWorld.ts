@@ -273,9 +273,9 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
   const { signal } = listeners;
   let pressed = { x: 0, y: 0, moved: false };
   const fingers = new Map<number, Vector2>();
-  const spread = () => {
+  const pinch = () => {
     const [a, b] = [...fingers.values()];
-    return a.distanceTo(b);
+    return { spread: a.distanceTo(b), middle: a.clone().add(b).multiplyScalar(0.5) };
   };
 
   addEventListener(
@@ -332,25 +332,34 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
         return;
       }
       if (fingers.size === 2) {
-        const before = spread();
+        const before = pinch();
         fingers.get(event.pointerId)?.set(event.clientX, event.clientY);
+        const after = pinch();
         pressed.moved = true;
-        if (before > 0) zoomBy(spread() / before);
+        if (before.spread > 0) zoomBy(after.spread / before.spread);
+        if (!walking) {
+          returning = false;
+          spin((after.middle.x - before.middle.x) * TURN_PER_PIXEL, (after.middle.y - before.middle.y) * TURN_PER_PIXEL);
+        }
         return;
       }
-      fingers.get(event.pointerId)?.set(event.clientX, event.clientY);
+      // Measured here, because not every phone browser reports movementX for touch.
+      const last = fingers.get(event.pointerId);
+      const [dx, dy] = last ? [event.clientX - last.x, event.clientY - last.y] : [0, 0];
+      last?.set(event.clientX, event.clientY);
       pressed.moved ||= Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > DRAG_THRESHOLD;
-      if (!pressed.moved) return;
+      // On the page one finger always scrolls. Turning the planet with it would trap every swipe that is not quite straight.
+      if (!pressed.moved || (event.pointerType !== "mouse" && !walking)) return;
       hover(null, event);
       if (walking) {
         // The view is grabbed and pulled, like a street map.
-        walker.look(event.movementX * -0.005);
-        walkTilt = clamp(walkTilt + event.movementY * 0.004, WALK_TILT.low, WALK_TILT.high);
+        walker.look(dx * -0.005);
+        walkTilt = clamp(walkTilt + dy * 0.004, WALK_TILT.low, WALK_TILT.high);
         return;
       }
       returning = false;
       const limit = (pixels: number) => clamp(pixels * TURN_PER_PIXEL, -0.12, 0.12);
-      fling.set(limit(event.movementX), limit(event.movementY));
+      fling.set(limit(dx), limit(dy));
       spin(fling.x, fling.y);
       wake();
     },
@@ -371,6 +380,10 @@ export function startWorld(canvas: HTMLCanvasElement, { places, onHover, onPick,
     },
     { signal },
   );
+  // Two fingers belong to the planet, so the browser must not scroll or zoom the page with them.
+  for (const type of ["touchstart", "touchmove"] as const) {
+    canvas.addEventListener(type, (event) => event.touches.length > 1 && event.cancelable && event.preventDefault(), { signal, passive: false });
+  }
   for (const type of ["pointerup", "pointercancel"] as const) canvas.addEventListener(type, (event) => fingers.delete(event.pointerId), { signal });
   let zoomedAt = 0;
   addEventListener(
