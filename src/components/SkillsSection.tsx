@@ -1,12 +1,11 @@
 import { skillGroups } from "../data/skills";
 import SectionTitle from "./SectionTitle";
 import Stack from "./Stack";
-import SkyGap from "./world/SkyGap";
 
 export default function SkillsSection() {
   return (
     <section id="skills" className="border-t border-line pb-16 section-x min-[900px]:py-24">
-      <SkyGap />
+      <div className="sky-gap" />
       <SectionTitle>Skills</SectionTitle>
 
       <div>
